@@ -15,7 +15,7 @@ def emp_id(raw_id):
 
 @dashboard_bp.route("/api/dashboard/stats")
 def get_dashboard_stats():
-    current_year = datetime.now().year
+    current_year = db.session.query(func.max(func.year(Salary.SalaryMonth))).scalar() or datetime.now().year
     
     # Total Headcount
     hc = Employee.query.filter(Employee.Status == 'ACTIVE').count()
@@ -37,7 +37,7 @@ def get_dashboard_stats():
 
 @dashboard_bp.route("/api/dashboard/payroll-trends")
 def get_payroll_trends():
-    current_year = datetime.now().year
+    current_year = db.session.query(func.max(func.year(Salary.SalaryMonth))).scalar() or datetime.now().year
     rows = db.session.query(
         func.month(Salary.SalaryMonth).label("m"),
         func.sum(Salary.NetSalary).label("total")
@@ -119,7 +119,7 @@ def get_department_overview():
 
 @dividends_bp.route("/api/dividends")
 def get_dividends():
-    current_year = datetime.now().year
+    current_year = db.session.query(func.max(func.year(Dividend.DividendDate))).scalar() or datetime.now().year
 
     ytd_total = db.session.query(
         func.sum(Dividend.DividendAmount)

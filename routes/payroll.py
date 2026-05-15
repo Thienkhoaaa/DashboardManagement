@@ -18,7 +18,9 @@ def get_employee_payroll(employee_id):
     dept = Department.query.get(emp.DepartmentID)
     pos  = Position.query.get(emp.PositionID)
 
-    current_year = datetime.now().year
+    current_year = db.session.query(func.max(func.year(Salary.SalaryMonth))).scalar()
+    if not current_year:
+        current_year = datetime.now().year
     
     # Yearly stats
     attendances = Attendance.query.filter(
@@ -98,7 +100,10 @@ def adjust_payroll(employee_id):
     net = base + bonus - deductions
     
     # We update the latest salary record in the current year
-    current_year = datetime.now().year
+    current_year = db.session.query(func.max(func.year(Salary.SalaryMonth))).scalar()
+    if not current_year:
+        current_year = datetime.now().year
+        
     latest_salary = Salary.query.filter(
         Salary.EmployeeID == employee_id,
         func.year(Salary.SalaryMonth) == current_year
